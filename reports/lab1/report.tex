@@ -1,0 +1,312 @@
+\documentclass[12pt,a4paper]{article}
+
+\usepackage[a4paper,margin=2cm]{geometry}
+\usepackage{fontspec}
+\usepackage{polyglossia}
+\setdefaultlanguage{russian}
+\setmainfont{Times New Roman}
+\setsansfont{Helvetica Neue}
+\setmonofont{Menlo}
+\newfontfamily\cyrillicfont{Times New Roman}
+\newfontfamily\cyrillicfontsf{Helvetica Neue}
+\newfontfamily\cyrillicfonttt{Courier New}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{tabularx}
+\usepackage{longtable}
+\usepackage{float}
+\usepackage{hyperref}
+\usepackage{enumitem}
+\usepackage{setspace}
+\usepackage{titlesec}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=black,
+  urlcolor=blue
+}
+
+\setlength{\parindent}{1.25cm}
+\setlength{\parskip}{0pt}
+\onehalfspacing
+\titleformat{\section}{\bfseries\large}{\thesection.}{0.5em}{}
+\titleformat{\subsection}{\bfseries\normalsize}{\thesubsection.}{0.5em}{}
+
+% Заполните эти поля перед сдачей
+\newcommand{\StudentName}{Трофимов Владислав}
+\newcommand{\GroupNumber}{Р3314}
+\newcommand{\TeacherName}{Потемин Игорь Станиславович}
+\newcommand{\CityYear}{Санкт-Петербург, 2026}
+
+\begin{document}
+
+\begin{titlepage}
+    \begin{center}
+        {\large НАЦИОНАЛЬНЫЙ ИССЛЕДОВАТЕЛЬСКИЙ УНИВЕРСИТЕТ ИТМО}\\[0.5em]
+        {\large Факультет программной инженерии и компьютерной техники}\\[6em]
+
+        {\Large Методы обработки изображений}\\[1.5em]
+        {\LARGE Лабораторная работа №1}\\[1em]
+        {\Large ``Вычисление яркости в точках на поверхности''}
+    \end{center}
+
+    \vfill
+
+    \begin{flushright}
+        Выполнил студент: \underline{\StudentName}\\[0.75em]
+        Группа: \underline{\GroupNumber}\\[0.75em]
+        Преподаватель: \underline{\TeacherName}
+    \end{flushright}
+
+    \vfill
+
+    \begin{center}
+        {\large \CityYear}
+    \end{center}
+\end{titlepage}
+
+\section{Цель работы}
+Изучить вычисление освещённости и яркости точек на поверхности треугольника при наличии нескольких точечных источников света, направленности источников, диффузной и зеркальной составляющих BRDF, а также заданного направления наблюдения.
+
+\section{Постановка задачи}
+В рамках лабораторной работы требуется вычислить яркость точек на плоскости треугольника по локальным координатам, используя:
+\begin{itemize}[leftmargin=1.5cm]
+    \item два и более точечных источника света;
+    \item направленную диаграмму излучения $I(\mathrm{RGB}, \vec{s}) = I_0(\mathrm{RGB}) \cdot \max(0, \cos \theta)$;
+    \item освещённость $E(\mathrm{RGB}, \vec{P_T}) = I(\mathrm{RGB}, \vec{s}) \cdot \max(0, \cos \alpha) / R^2$;
+    \item BRDF-модель
+    \[
+    f(\mathrm{RGB}) = K(\mathrm{RGB}) \cdot \left(k_d + k_s \cdot \max(0, \vec{h}\cdot\vec{N})^{k_e}\right);
+    \]
+    \item итоговую яркость
+    \[
+    L(\mathrm{RGB}, \vec{P_T}, \vec{v}) =
+    \frac{1}{\pi}\sum_i E_i(\mathrm{RGB}, \vec{P_T}) \cdot f_i(\mathrm{RGB}, \vec{P_T}, \vec{v}, \vec{s_i}).
+    \]
+\end{itemize}
+
+\section{Используемые формулы}
+\subsection{Обозначения}
+\begin{table}[H]
+    \centering
+    \begin{tabular}{>{\raggedright\arraybackslash}p{3cm}p{10cm}}
+        \toprule
+        Обозначение & Русское пояснение \\
+        \midrule
+        $\vec{P_T}$ & рассматриваемая точка на плоскости треугольника в глобальных координатах \\
+        $\vec{P_0}, \vec{P_1}, \vec{P_2}$ & вершины треугольника \\
+        $x, y$ & локальные смещения точки вдоль рёбер, исходящих из $P_0$ \\
+        $\vec{N}$ & единичная нормаль к плоскости треугольника \\
+        $\vec{P_L}$ & положение источника света \\
+        $\vec{O}$ & ось направленного источника света \\
+        $\vec{s}$ & вектор от источника света к рассматриваемой точке \\
+        $R^2$ & квадрат расстояния от источника до точки \\
+        $\alpha$ & угол между вектором света $\vec{s}$ и нормалью $\vec{N}$ \\
+        $\theta$ & угол между вектором света $\vec{s}$ и осью источника $\vec{O}$ \\
+        $\vec{v}$, $\vec{V}$ & направление наблюдения \\
+        $\vec{h}$ & средний вектор между направлением наблюдения и направлением света \\
+        $I_0(\mathrm{RGB})$ & цветная сила излучения источника вдоль его оси \\
+        $I(\mathrm{RGB}, \vec{s})$ & цветная сила излучения в направлении точки \\
+        $E(\mathrm{RGB}, \vec{P_T})$ & освещённость точки \\
+        $L(\mathrm{RGB}, \vec{P_T}, \vec{v})$ & итоговая яркость точки в направлении наблюдателя \\
+        $K(\mathrm{RGB})$ & собственный цвет поверхности \\
+        $k_d$ & коэффициент диффузного отражения \\
+        $k_s$ & коэффициент зеркального отражения \\
+        $k_e$ & показатель степени, задающий ширину блика \\
+        \bottomrule
+    \end{tabular}
+    \caption{Расшифровка основных обозначений}
+\end{table}
+
+\begin{enumerate}[leftmargin=1.5cm]
+    \item Переход из локальных координат в глобальные:
+    \[
+    \vec{P_T} =
+    \vec{P_0}
+    + \frac{\vec{P_1}-\vec{P_0}}{\|\vec{P_1}-\vec{P_0}\|}\cdot x
+    + \frac{\vec{P_2}-\vec{P_0}}{\|\vec{P_2}-\vec{P_0}\|}\cdot y.
+    \]
+    Здесь $x$ и $y$ задают положение точки на плоскости треугольника в локальной системе координат.
+    \item Нормаль к плоскости:
+    \[
+    \vec{N} = \frac{(\vec{P_2}-\vec{P_0}) \times (\vec{P_1}-\vec{P_0})}
+    {\|(\vec{P_1}-\vec{P_0}) \times (\vec{P_2}-\vec{P_0})\|}.
+    \]
+    Вектор $\vec{N}$ далее используется и в расчёте освещённости, и в BRDF.
+    \item Геометрия освещения:
+    \[
+    \vec{s} = \vec{P_T} - \vec{P_L}, \qquad
+    R^2 = \|\vec{s}\|^2,
+    \]
+    \[
+    \cos \alpha = \frac{\vec{s}\cdot\vec{N}}{\|\vec{s}\|}, \qquad
+    \cos \theta = \frac{\vec{s}\cdot\vec{O}}{\|\vec{s}\|}.
+    \]
+    В реализации отрицательные значения $\cos \alpha$ и $\cos \theta$ отсекаются снизу нулём.
+    \item Средний вектор:
+    \[
+    \vec{h} = \frac{\vec{v} + \vec{s}}{\|\vec{v} + \vec{s}\|}.
+    \]
+    Этот вектор нужен для вычисления зеркальной составляющей отражения.
+\item BRDF и итоговая яркость:
+    \[
+    f(\mathrm{RGB}) = K(\mathrm{RGB}) \cdot \left(k_d + k_s \cdot \max(0, \vec{h}\cdot\vec{N})^{k_e}\right),
+    \]
+    \[
+    L(\mathrm{RGB}, \vec{P_T}, \vec{v}) =
+    \frac{1}{\pi}\sum_i E_i(\mathrm{RGB}, \vec{P_T}) \cdot f_i(\mathrm{RGB}, \vec{P_T}, \vec{v}, \vec{s_i}).
+    \]
+    Здесь $f(\mathrm{RGB})$ --- функция отражения поверхности, а $L(\mathrm{RGB})$ --- наблюдаемая яркость в трёх цветовых каналах.
+\end{enumerate}
+
+\section{Структура программной реализации}
+Лабораторная работа реализована внутри общего проекта по курсу ``Методы обработки изображений''. Основные модули ЛР~1:
+\begin{itemize}[leftmargin=1.5cm]
+    \item \texttt{labs/lab1/geometry.py} --- геометрические операции, нормировка, глобальные координаты и нормаль;
+    \item \texttt{labs/lab1/lighting.py} --- расчёт $s$, $R^2$, $\cos\alpha$, $\cos\theta$, $I$, $E$;
+    \item \texttt{labs/lab1/brdf.py} --- расчёт BRDF и среднего вектора $\vec{h}$;
+    \item \texttt{labs/lab1/solver.py} --- суммирование вкладов источников и получение $L(\mathrm{RGB})$;
+    \item \texttt{app.py} --- CLI, запуск расчёта, вывод результата в JSON и CSV.
+\end{itemize}
+
+\section{Исходные данные эксперимента}
+Для отчёта использован пример из файла \texttt{examples/sample\_input.json}.
+
+\subsection{Геометрия треугольника и наблюдение}
+\begin{table}[H]
+    \centering
+    \begin{tabular}{>{\raggedright\arraybackslash}p{4cm}p{8cm}}
+        \toprule
+        Параметр & Значение \\
+        \midrule
+        $P_0$ & $(0.0,\;0.0,\;0.0)$ \\
+        $P_1$ & $(4.0,\;0.0,\;0.0)$ \\
+        $P_2$ & $(0.0,\;3.0,\;0.0)$ \\
+        $\vec{V}$ & $(0.0,\;0.0,\;1.0)$ \\
+        Нормаль $\vec{N}$ & $(0.0,\;0.0,\;-1.0)$ \\
+        \bottomrule
+    \end{tabular}
+    \caption{Геометрические параметры сцены}
+\end{table}
+
+\noindent
+Для удобства защиты:
+\begin{itemize}[leftmargin=1.5cm]
+    \item $P_0$, $P_1$, $P_2$ --- три вершины треугольника;
+    \item $\vec{V}$ --- направление, в котором находится наблюдатель;
+    \item $\vec{N}$ --- нормаль к поверхности, определяющая, какая сторона треугольника считается освещаемой.
+\end{itemize}
+
+\subsection{Источники света и поверхность}
+\begin{table}[H]
+    \centering
+    \begin{tabular}{>{\raggedright\arraybackslash}p{2cm}p{4cm}p{3cm}p{4cm}}
+        \toprule
+        Источник & $I_0(\mathrm{RGB})$ & $\vec{O}$ & $P_L$ \\
+        \midrule
+        L1 & $(200,\;180,\;160)$ & $(0,\;0,\;-1)$ & $(2,\;2,\;5)$ \\
+        L2 & $(120,\;140,\;220)$ & $(0,\;0,\;-1)$ & $(-1,\;1,\;4)$ \\
+        \bottomrule
+    \end{tabular}
+    \caption{Параметры источников света}
+\end{table}
+
+\begin{table}[H]
+    \centering
+    \begin{tabular}{>{\raggedright\arraybackslash}p{4cm}p{8cm}}
+        \toprule
+        Параметр поверхности & Значение \\
+        \midrule
+        $K(\mathrm{RGB})$ & $(0.7,\;0.5,\;0.3)$ \\
+        $k_d$ & $0.6$ \\
+        $k_s$ & $0.4$ \\
+        $k_e$ & $10.0$ \\
+        \bottomrule
+    \end{tabular}
+    \caption{Параметры BRDF поверхности}
+\end{table}
+
+\noindent
+Пояснение к параметрам поверхности:
+\begin{itemize}[leftmargin=1.5cm]
+    \item $K(\mathrm{RGB})$ --- цвет поверхности по каналам красный, зелёный, синий;
+    \item $k_d$ --- вес диффузной составляющей;
+    \item $k_s$ --- вес зеркальной составляющей;
+    \item $k_e$ --- степень в зеркальном члене: чем больше значение, тем уже и резче блик.
+\end{itemize}
+
+\section{Результаты расчёта}
+\subsection{Итоговая яркость точек}
+\begin{table}[H]
+    \centering
+    \begin{tabular}{c c c c c}
+        \toprule
+        ID & local\_point & global\_point & $L_r$ & $L_g$ / $L_b$ \\
+        \midrule
+        0 & $(0.00,\;0.00)$ & $(0.00,\;0.00,\;0.00)$ & 1.653595 & 1.250813 / 1.003554 \\
+        1 & $(0.50,\;0.50)$ & $(0.50,\;0.50,\;0.00)$ & 1.813202 & 1.336445 / 1.018815 \\
+        2 & $(1.00,\;0.50)$ & $(1.00,\;0.50,\;0.00)$ & 1.745403 & 1.252769 / 0.902359 \\
+        3 & $(1.00,\;1.00)$ & $(1.00,\;1.00,\;0.00)$ & 1.965917 & 1.398994 / 0.988346 \\
+        4 & $(0.25,\;1.25)$ & $(0.25,\;1.25,\;0.00)$ & 2.078226 & 1.539152 / 1.184857 \\
+        \bottomrule
+    \end{tabular}
+    \caption{Итоговая яркость точек в направлении наблюдения}
+\end{table}
+
+\noindent
+Здесь:
+\begin{itemize}[leftmargin=1.5cm]
+    \item \texttt{local\_point} --- локальные координаты точки на плоскости треугольника;
+    \item \texttt{global\_point} --- соответствующие глобальные координаты в пространстве;
+    \item $L_r$, $L_g$, $L_b$ --- итоговая яркость в красном, зелёном и синем каналах.
+\end{itemize}
+
+\subsection{Освещённость от источников}
+\begin{table}[H]
+    \centering
+    \small
+    \begin{tabular}{c c c c c}
+        \toprule
+        ID & Источник & $R^2$ & $\cos\alpha = \cos\theta$ & $E(\mathrm{RGB})$ \\
+        \midrule
+        0 & L1 & 33.000 & 0.870388 & $(4.591368,\;4.132231,\;3.673095)$ \\
+        0 & L2 & 18.000 & 0.942809 & $(5.925926,\;6.913580,\;10.864198)$ \\
+        1 & L1 & 29.500 & 0.920575 & $(5.745475,\;5.170928,\;4.596380)$ \\
+        1 & L2 & 18.500 & 0.929981 & $(5.609934,\;6.544923,\;10.284879)$ \\
+        2 & L1 & 28.250 & 0.940721 & $(6.265173,\;5.638656,\;5.012139)$ \\
+        2 & L2 & 20.250 & 0.888889 & $(4.682213,\;5.462582,\;8.584057)$ \\
+        3 & L1 & 27.000 & 0.962250 & $(6.858711,\;6.172840,\;5.486968)$ \\
+        3 & L2 & 20.000 & 0.894427 & $(4.800000,\;5.600000,\;8.800000)$ \\
+        4 & L1 & 28.625 & 0.934539 & $(6.102096,\;5.491886,\;4.881677)$ \\
+        4 & L2 & 17.625 & 0.952786 & $(6.180776,\;7.210905,\;11.331422)$ \\
+        \bottomrule
+    \end{tabular}
+    \caption{Промежуточные значения освещённости для всех точек}
+\end{table}
+
+\noindent
+Расшифровка столбцов:
+\begin{itemize}[leftmargin=1.5cm]
+    \item $R^2$ --- квадрат расстояния от источника света до точки;
+    \item $\cos\alpha$ --- согласованность направления света с нормалью поверхности;
+    \item $\cos\theta$ --- согласованность направления света с осью источника;
+    \item $E(\mathrm{RGB})$ --- освещённость в каждой цветовой компоненте.
+\end{itemize}
+
+\section{Анализ результатов}
+По полученным данным можно сделать следующие выводы:
+\begin{itemize}[leftmargin=1.5cm]
+    \item наибольшая яркость наблюдается в точке с ID~4: $L \approx (2.078,\;1.539,\;1.185)$;
+    \item вклад второго источника света заметно усиливает синюю компоненту из-за большего значения $I_0$ по каналу $B$;
+    \item так как нормаль по формуле направлена вдоль отрицательной оси $z$, положительный вклад освещения дают источники, расположенные над плоскостью и направленные вниз;
+    \item итоговая яркость отличается от чистой освещённости, поскольку дополнительно масштабируется цветом поверхности $K(\mathrm{RGB})$ и BRDF.
+\end{itemize}
+
+\section{Вывод}
+В ходе работы была реализована и проверена программа для вычисления освещённости и яркости точек на поверхности треугольника. Программа поддерживает несколько источников света, направленную диаграмму излучения, диффузную и зеркальную составляющие BRDF, а также сохранение результатов в JSON и CSV. Полученные численные результаты согласуются с математической постановкой задачи.
+
+\section*{Ссылка на код}
+\href{run:../}{Проект с исходным кодом расположен в текущем репозитории. Основной запуск: \texttt{python app.py --input labs/lab1/examples/sample\_input.json --output labs/lab1/examples/sample\_output.json}}
+
+\end{document}

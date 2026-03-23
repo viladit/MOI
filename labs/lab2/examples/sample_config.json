@@ -1,0 +1,12 @@
+{
+  "interval": [2.0, 5.0],
+  "sample_sizes": [100, 1000, 10000, 100000],
+  "stratified_steps": [1.0, 0.5],
+  "importance_powers": [1, 2, 3],
+  "mis": {
+    "powers": [1, 3],
+    "heuristics": ["balance", "power"]
+  },
+  "russian_roulette_survival_probabilities": [0.5, 0.75, 0.95]
+}
+

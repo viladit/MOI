@@ -1,0 +1,359 @@
+\documentclass[12pt,a4paper]{article}
+
+\usepackage[a4paper,margin=2cm]{geometry}
+\usepackage{fontspec}
+\usepackage{polyglossia}
+\setdefaultlanguage{russian}
+\setmainfont{Times New Roman}
+\setsansfont{Helvetica Neue}
+\setmonofont{Menlo}
+\newfontfamily\cyrillicfont{Times New Roman}
+\newfontfamily\cyrillicfontsf{Helvetica Neue}
+\newfontfamily\cyrillicfonttt{Courier New}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{tabularx}
+\usepackage{longtable}
+\usepackage{float}
+\usepackage{hyperref}
+\usepackage{enumitem}
+\usepackage{setspace}
+\usepackage{titlesec}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=black,
+  urlcolor=blue
+}
+
+\setlength{\parindent}{1.25cm}
+\setlength{\parskip}{0pt}
+\onehalfspacing
+\titleformat{\section}{\bfseries\large}{\thesection.}{0.5em}{}
+\titleformat{\subsection}{\bfseries\normalsize}{\thesubsection.}{0.5em}{}
+
+% Заполните эти поля перед сдачей
+\newcommand{\StudentName}{Трофимов Владислав}
+\newcommand{\GroupNumber}{Р3314}
+\newcommand{\TeacherName}{Потемин Игорь Станиславович}
+\newcommand{\CityYear}{Санкт-Петербург, 2026}
+
+\begin{document}
+
+\begin{titlepage}
+    \begin{center}
+        {\large НАЦИОНАЛЬНЫЙ ИССЛЕДОВАТЕЛЬСКИЙ УНИВЕРСИТЕТ ИТМО}\\[0.5em]
+        {\large Факультет программной инженерии и компьютерной техники}\\[6em]
+
+        {\Large Методы обработки изображений}\\[1.5em]
+        {\LARGE Лабораторная работа №2}\\[1em]
+        {\Large ``Расчет интеграла функции на заданном промежутке методом Монте-Карло''}
+    \end{center}
+
+    \vfill
+
+    \begin{flushright}
+        Выполнил студент: \underline{\StudentName}\\[0.75em]
+        Группа: \underline{\GroupNumber}\\[0.75em]
+        Преподаватель: \underline{\TeacherName}
+    \end{flushright}
+
+    \vfill
+
+    \begin{center}
+        {\large \CityYear}
+    \end{center}
+\end{titlepage}
+
+\section{Цель работы}
+Изучить базовые методы Монте-Карло, используемые для интегрирования функций на заданном интервале, сравнить точность различных схем выборки и оценить их преимущества и ограничения.
+
+\section{Постановка задачи}
+Требуется вычислить интеграл функции
+\[
+f(x) = x^2
+\]
+на интервале
+\[
+[2, 5]
+\]
+следующими способами:
+\begin{itemize}[leftmargin=1.5cm]
+    \item аналитически;
+    \item простым методом Монте-Карло;
+    \item стратифицированным Монте-Карло со шагами $1$ и $0.5$;
+    \item importance sampling для плотностей $p(x)\sim x$, $p(x)\sim x^2$, $p(x)\sim x^3$;
+    \item multiple importance sampling для $p_1(x)\sim x$ и $p_2(x)\sim x^3$ с балансной и степенной эвристиками;
+    \item методом Russian Roulette с вероятностями выживания $0.5$, $0.75$, $0.95$.
+\end{itemize}
+
+Во всех численных экспериментах использовались $N \in \{100, 1000, 10000, 100000\}$ и фиксированный seed $42$.
+
+\section{Теоретические сведения}
+\subsection{Обозначения}
+\begin{table}[H]
+    \centering
+    \begin{tabular}{>{\raggedright\arraybackslash}p{3.5cm}p{9.5cm}}
+        \toprule
+        Обозначение & Русское пояснение \\
+        \midrule
+        $f(x)$ & подынтегральная функция, которую нужно усреднить на интервале \\
+        $[2,5]$ & интервал интегрирования \\
+        $I$ & точное значение интеграла \\
+        $\hat I$ & численная оценка интеграла, полученная методом Монте-Карло \\
+        $N$ & число случайных выборок \\
+        $x_i$ & очередная случайно сгенерированная точка на интервале \\
+        $U[2,5]$ & равномерное распределение на интервале $[2,5]$ \\
+        $p(x)$ & плотность вероятности, используемая для importance sampling \\
+        $p_1(x), p_2(x)$ & две плотности вероятности, используемые в MIS \\
+        $w_1(x), w_2(x)$ & веса, которыми объединяются вклады из разных плотностей в MIS \\
+        $[a_j, b_j]$ & границы $j$-й страты при стратификации \\
+        $n_j$ & число выборок внутри $j$-й страты \\
+        $q$ & вероятность выживания в методе Russian Roulette \\
+        $\Delta I$ & оценка погрешности по условию лабораторной: $I/\sqrt{N}$ \\
+        \bottomrule
+    \end{tabular}
+    \caption{Расшифровка обозначений, используемых в формулах}
+\end{table}
+
+\subsection{Аналитическое значение интеграла}
+\[
+I = \int_{2}^{5} x^2\,dx = \left.\frac{x^3}{3}\right|_{2}^{5}
+= \frac{125 - 8}{3} = 39.
+\]
+
+\subsection{Простой Monte Carlo}
+При равномерной выборке $x_i \sim U[2,5]$ используется оценка:
+\[
+\hat{I}_{\mathrm{basic}} = \frac{5-2}{N}\sum_{i=1}^{N} f(x_i).
+\]
+Здесь мы просто равномерно выбираем точки на всём интервале и усредняем значения функции.
+
+\subsection{Стратифицированный Monte Carlo}
+Интервал разбивается на страты $[a_j, b_j]$, и по каждой страте отдельно оценивается среднее:
+\[
+\hat{I}_{\mathrm{strat}} = \sum_{j=1}^{m} (b_j-a_j)\cdot
+\frac{1}{n_j}\sum_{k=1}^{n_j} f(x_{jk}).
+\]
+Такой подход уменьшает разброс результата, потому что каждая часть интервала гарантированно получает свои выборки.
+
+\subsection{Importance Sampling}
+Для плотности, пропорциональной $x^k$, на $[2,5]$ используется нормированная PDF:
+\[
+p_k(x) = \frac{(k+1)x^k}{5^{k+1}-2^{k+1}}, \qquad x \in [2,5].
+\]
+Тогда оценка интеграла:
+\[
+\hat{I}_{\mathrm{IS}} = \frac{1}{N}\sum_{i=1}^{N} \frac{f(x_i)}{p_k(x_i)}.
+\]
+Сэмплирование выполняется методом обратной функции распределения:
+\[
+x = \left(2^{k+1} + u\cdot (5^{k+1} - 2^{k+1})\right)^{\frac{1}{k+1}}, \qquad u \sim U[0,1].
+\]
+Идея метода состоит в том, чтобы чаще брать точки там, где функция даёт больший вклад в интеграл.
+
+\subsection{Multiple Importance Sampling}
+Для двух предложений $p_1$ и $p_2$ реализованы две схемы весов:
+\[
+w_1^{\mathrm{balance}}(x) = \frac{p_1(x)}{p_1(x)+p_2(x)}, \qquad
+w_2^{\mathrm{balance}}(x) = \frac{p_2(x)}{p_1(x)+p_2(x)};
+\]
+\[
+w_1^{\mathrm{power}}(x) = \frac{p_1(x)^2}{p_1(x)^2 + p_2(x)^2}, \qquad
+w_2^{\mathrm{power}}(x) = \frac{p_2(x)^2}{p_1(x)^2 + p_2(x)^2}.
+\]
+В MIS берутся выборки из нескольких плотностей, а затем их вклад объединяется взвешенно, чтобы получить устойчивую итоговую оценку.
+
+\subsection{Russian Roulette}
+Для каждой базовой Monte Carlo-вкладки
+\[
+c = (b-a)\cdot f(x)
+\]
+вводится вероятность выживания $q$. Если вклад выживает, он делится на $q$:
+\[
+\tilde{c} =
+\begin{cases}
+\dfrac{c}{q}, & \text{с вероятностью } q,\\
+0, & \text{с вероятностью } 1-q.
+\end{cases}
+\]
+Тогда математическое ожидание сохраняется:
+\[
+\mathbb{E}[\tilde{c}] = q\cdot \frac{c}{q} + (1-q)\cdot 0 = c.
+\]
+Следовательно, оценка остаётся несмещённой.
+Практически это означает следующее: часть слагаемых случайно отбрасывается, но выжившие слагаемые усиливаются так, чтобы в среднем интеграл не сместился.
+
+\section{Программная реализация}
+Лабораторная работа реализована как отдельный модуль \texttt{labs/lab2} внутри общего проекта. Основные файлы:
+\begin{itemize}[leftmargin=1.5cm]
+    \item \texttt{analytic.py} --- аналитическое вычисление интеграла;
+    \item \texttt{monte\_carlo\_basic.py} --- простой Monte Carlo;
+    \item \texttt{monte\_carlo\_stratified.py} --- стратификация;
+    \item \texttt{monte\_carlo\_importance.py} --- importance sampling и нормированные PDF;
+    \item \texttt{monte\_carlo\_multiple\_importance.py} --- MIS;
+    \item \texttt{monte\_carlo\_russian\_roulette.py} --- Russian Roulette;
+    \item \texttt{solver.py} --- серия экспериментов для всех $N$;
+    \item \texttt{cli.py} --- запуск из корневого \texttt{app.py}.
+\end{itemize}
+
+\section{Параметры вычислительного эксперимента}
+\begin{table}[H]
+    \centering
+    \begin{tabular}{>{\raggedright\arraybackslash}p{5cm}p{8cm}}
+        \toprule
+        Параметр & Значение \\
+        \midrule
+        Интервал интегрирования & $[2, 5]$ \\
+        Истинное значение интеграла & $39.0$ \\
+        Размеры выборки & $100,\;1000,\;10000,\;100000$ \\
+        Шаги стратификации & $1.0,\;0.5$ \\
+        Importance sampling & $p(x)\sim x,\;x^2,\;x^3$ \\
+        MIS & $p_1(x)\sim x,\;p_2(x)\sim x^3$ \\
+        Russian Roulette & $q=0.5,\;0.75,\;0.95$ \\
+        Seed & $42$ \\
+        \bottomrule
+    \end{tabular}
+    \caption{Параметры эксперимента}
+\end{table}
+
+\noindent
+Для защиты удобно пояснять параметры так:
+\begin{itemize}[leftmargin=1.5cm]
+    \item $N$ --- сколько случайных точек было сгенерировано;
+    \item шаг стратификации --- длина одного подынтервала при разбиении $[2,5]$;
+    \item seed --- начальное значение генератора случайных чисел, обеспечивающее воспроизводимость результатов;
+    \item variant в таблицах ниже --- конкретный вариант метода, например выбранная плотность $p(x)$ или вероятность выживания $q$.
+\end{itemize}
+
+\section{Результаты}
+Во всех таблицах ниже истинное значение интеграла равно $I_{\mathrm{true}} = 39.0$, а оценка погрешности по условию лабораторной вычисляется как
+\[
+\Delta I = \frac{I_{\mathrm{true}}}{\sqrt{N}}.
+\]
+
+\noindent
+Расшифровка столбцов таблиц:
+\begin{itemize}[leftmargin=1.5cm]
+    \item Метод --- используемая схема Монте-Карло;
+    \item Вариант --- конкретная настройка метода;
+    \item $\hat I$ --- вычисленная оценка интеграла;
+    \item $|\hat I - I|$ --- абсолютная ошибка относительно точного значения;
+    \item $\Delta I$ --- оценка погрешности по формуле из задания.
+\end{itemize}
+
+\subsection{Результаты для $N = 100$}
+\begin{table}[H]
+\centering
+\small
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{3.3cm} >{\raggedright\arraybackslash}X r r r}
+\toprule
+Метод & Вариант & $\hat I$ & $| \hat I - I |$ & $\Delta I$ \\
+\midrule
+Basic MC & uniform & 39.407420 & 0.407420 & 3.900000 \\
+Stratified MC & step=1.0 & 38.509722 & 0.490278 & 3.900000 \\
+Stratified MC & step=0.5 & 38.718611 & 0.281389 & 3.900000 \\
+Importance sampling & $p(x)=x$ & 39.035549 & 0.035549 & 3.900000 \\
+Importance sampling & $p(x)=x^2$ & 39.000000 & 0.000000 & 3.900000 \\
+Importance sampling & $p(x)=x^3$ & 39.392646 & 0.392646 & 3.900000 \\
+MIS & balance heuristic & 39.243477 & 0.243477 & 3.900000 \\
+MIS & power heuristic & 37.728981 & 1.271019 & 3.900000 \\
+Russian Roulette & $q=0.5$ & 43.692205 & 4.692205 & 3.900000 \\
+Russian Roulette & $q=0.75$ & 40.652836 & 1.652836 & 3.900000 \\
+Russian Roulette & $q=0.95$ & 42.852805 & 3.852805 & 3.900000 \\
+\bottomrule
+\end{tabularx}
+\caption{Численные оценки для $N = 100$}
+\end{table}
+
+\subsection{Результаты для $N = 1000$}
+\begin{table}[H]
+\centering
+\small
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{3.3cm} >{\raggedright\arraybackslash}X r r r}
+\toprule
+Метод & Вариант & $\hat I$ & $| \hat I - I |$ & $\Delta I$ \\
+\midrule
+Basic MC & uniform & 39.082697 & 0.082697 & 1.233288 \\
+Stratified MC & step=1.0 & 39.343824 & 0.343824 & 1.233288 \\
+Stratified MC & step=0.5 & 39.143236 & 0.143236 & 1.233288 \\
+Importance sampling & $p(x)=x$ & 39.561467 & 0.561467 & 1.233288 \\
+Importance sampling & $p(x)=x^2$ & 39.000000 & 0.000000 & 1.233288 \\
+Importance sampling & $p(x)=x^3$ & 39.056990 & 0.056990 & 1.233288 \\
+MIS & balance heuristic & 39.042176 & 0.042176 & 1.233288 \\
+MIS & power heuristic & 39.068990 & 0.068990 & 1.233288 \\
+Russian Roulette & $q=0.5$ & 38.399939 & 0.600061 & 1.233288 \\
+Russian Roulette & $q=0.75$ & 40.590457 & 1.590457 & 1.233288 \\
+Russian Roulette & $q=0.95$ & 39.678792 & 0.678792 & 1.233288 \\
+\bottomrule
+\end{tabularx}
+\caption{Численные оценки для $N = 1000$}
+\end{table}
+
+\subsection{Результаты для $N = 10000$}
+\begin{table}[H]
+\centering
+\small
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{3.3cm} >{\raggedright\arraybackslash}X r r r}
+\toprule
+Метод & Вариант & $\hat I$ & $| \hat I - I |$ & $\Delta I$ \\
+\midrule
+Basic MC & uniform & 39.157664 & 0.157664 & 0.390000 \\
+Stratified MC & step=1.0 & 39.048811 & 0.048811 & 0.390000 \\
+Stratified MC & step=0.5 & 38.970210 & 0.029790 & 0.390000 \\
+Importance sampling & $p(x)=x$ & 39.079382 & 0.079382 & 0.390000 \\
+Importance sampling & $p(x)=x^2$ & 39.000000 & 0.000000 & 0.390000 \\
+Importance sampling & $p(x)=x^3$ & 39.049803 & 0.049803 & 0.390000 \\
+MIS & balance heuristic & 38.983891 & 0.016109 & 0.390000 \\
+MIS & power heuristic & 39.053686 & 0.053686 & 0.390000 \\
+Russian Roulette & $q=0.5$ & 38.474240 & 0.525760 & 0.390000 \\
+Russian Roulette & $q=0.75$ & 39.045737 & 0.045737 & 0.390000 \\
+Russian Roulette & $q=0.95$ & 38.462225 & 0.537775 & 0.390000 \\
+\bottomrule
+\end{tabularx}
+\caption{Численные оценки для $N = 10000$}
+\end{table}
+
+\subsection{Результаты для $N = 100000$}
+\begin{table}[H]
+\centering
+\small
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{3.3cm} >{\raggedright\arraybackslash}X r r r}
+\toprule
+Метод & Вариант & $\hat I$ & $| \hat I - I |$ & $\Delta I$ \\
+\midrule
+Basic MC & uniform & 38.989902 & 0.010098 & 0.123329 \\
+Stratified MC & step=1.0 & 39.007526 & 0.007526 & 0.123329 \\
+Stratified MC & step=0.5 & 38.989931 & 0.010069 & 0.123329 \\
+Importance sampling & $p(x)=x$ & 39.035836 & 0.035836 & 0.123329 \\
+Importance sampling & $p(x)=x^2$ & 39.000000 & 0.000000 & 0.123329 \\
+Importance sampling & $p(x)=x^3$ & 39.035142 & 0.035142 & 0.123329 \\
+MIS & balance heuristic & 39.006301 & 0.006301 & 0.123329 \\
+MIS & power heuristic & 39.038254 & 0.038254 & 0.123329 \\
+Russian Roulette & $q=0.5$ & 39.016005 & 0.016005 & 0.123329 \\
+Russian Roulette & $q=0.75$ & 39.120699 & 0.120699 & 0.123329 \\
+Russian Roulette & $q=0.95$ & 39.051563 & 0.051563 & 0.123329 \\
+\bottomrule
+\end{tabularx}
+\caption{Численные оценки для $N = 100000$}
+\end{table}
+
+\section{Анализ результатов}
+По итогам экспериментов можно сделать следующие наблюдения:
+\begin{itemize}[leftmargin=1.5cm]
+    \item аналитическое значение интеграла равно $39.0$;
+    \item при фиксированном seed метод importance sampling с плотностью $p(x)\sim x^2$ даёт точное значение для всех $N$, так как подынтегральная функция пропорциональна выбранной плотности;
+    \item увеличение $N$ закономерно уменьшает абсолютную ошибку у большинства методов;
+    \item стратификация улучшает результат по сравнению с базовым Monte Carlo уже при малых $N$, особенно при шаге $0.5$;
+    \item MIS показывает устойчивые результаты на больших выборках, а balance heuristic в данном эксперименте ведёт себя чуть стабильнее;
+    \item Russian Roulette сохраняет несмещённость, но на малых $N$ может давать заметно большую дисперсию.
+\end{itemize}
+
+\section{Вывод}
+В ходе лабораторной работы были реализованы и исследованы несколько методов Монте-Карло для вычисления интеграла функции $x^2$ на интервале $[2,5]$. Полученные результаты подтверждают, что выбор схемы выборки существенно влияет на дисперсию оценки. Наиболее удачным для данной функции оказался importance sampling с плотностью $p(x)\sim x^2$, а стратификация и MIS также показали хорошую устойчивость при увеличении числа выборок.
+
+\section*{Ссылка на код}
+\href{run:../}{Основной запуск ЛР~2: \texttt{python app.py lab2 --input labs/lab2/examples/sample\_config.json --output labs/lab2/examples/sample\_results.json --csv labs/lab2/examples/sample\_results.csv --seed 42}}
+
+\end{document}

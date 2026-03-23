@@ -1,0 +1,446 @@
+{
+  "config": {
+    "interval": [
+      2.0,
+      5.0
+    ],
+    "sample_sizes": [
+      100,
+      1000,
+      10000,
+      100000
+    ],
+    "stratified_steps": [
+      1.0,
+      0.5
+    ],
+    "importance_powers": [
+      1,
+      2,
+      3
+    ],
+    "mis": {
+      "powers": [
+        1,
+        3
+      ],
+      "heuristics": [
+        "balance",
+        "power"
+      ]
+    },
+    "russian_roulette_survival_probabilities": [
+      0.5,
+      0.75,
+      0.95
+    ]
+  },
+  "true_integral": 39.0,
+  "results": [
+    {
+      "method": "analytic",
+      "variant": "exact",
+      "N": 0,
+      "estimated_integral": 39.0,
+      "true_integral": 39.0,
+      "abs_error": 0.0,
+      "estimated_error": 0.0
+    },
+    {
+      "method": "basic_monte_carlo",
+      "variant": "uniform",
+      "N": 100,
+      "estimated_integral": 39.40741981126087,
+      "true_integral": 39.0,
+      "abs_error": 0.4074198112608727,
+      "estimated_error": 3.9
+    },
+    {
+      "method": "stratified_monte_carlo",
+      "variant": "step=1.0",
+      "N": 100,
+      "estimated_integral": 38.50972226880825,
+      "true_integral": 39.0,
+      "abs_error": 0.4902777311917532,
+      "estimated_error": 3.9
+    },
+    {
+      "method": "stratified_monte_carlo",
+      "variant": "step=0.5",
+      "N": 100,
+      "estimated_integral": 38.71861076073836,
+      "true_integral": 39.0,
+      "abs_error": 0.2813892392616424,
+      "estimated_error": 3.9
+    },
+    {
+      "method": "importance_sampling",
+      "variant": "p(x)=x",
+      "N": 100,
+      "estimated_integral": 39.03554857667982,
+      "true_integral": 39.0,
+      "abs_error": 0.035548576679822474,
+      "estimated_error": 3.9
+    },
+    {
+      "method": "importance_sampling",
+      "variant": "p(x)=x^2",
+      "N": 100,
+      "estimated_integral": 39.0,
+      "true_integral": 39.0,
+      "abs_error": 0.0,
+      "estimated_error": 3.9
+    },
+    {
+      "method": "importance_sampling",
+      "variant": "p(x)=x^3",
+      "N": 100,
+      "estimated_integral": 39.39264616904442,
+      "true_integral": 39.0,
+      "abs_error": 0.3926461690444185,
+      "estimated_error": 3.9
+    },
+    {
+      "method": "multiple_importance_sampling",
+      "variant": "balance heuristic: p1(x)=x, p2(x)=x^3",
+      "N": 100,
+      "estimated_integral": 39.24347702711967,
+      "true_integral": 39.0,
+      "abs_error": 0.2434770271196669,
+      "estimated_error": 3.9
+    },
+    {
+      "method": "multiple_importance_sampling",
+      "variant": "power heuristic: p1(x)=x, p2(x)=x^3",
+      "N": 100,
+      "estimated_integral": 37.72898128135644,
+      "true_integral": 39.0,
+      "abs_error": 1.2710187186435604,
+      "estimated_error": 3.9
+    },
+    {
+      "method": "russian_roulette",
+      "variant": "survival_probability=0.5",
+      "N": 100,
+      "estimated_integral": 43.69220506319208,
+      "true_integral": 39.0,
+      "abs_error": 4.692205063192077,
+      "estimated_error": 3.9
+    },
+    {
+      "method": "russian_roulette",
+      "variant": "survival_probability=0.75",
+      "N": 100,
+      "estimated_integral": 40.65283554102847,
+      "true_integral": 39.0,
+      "abs_error": 1.6528355410284732,
+      "estimated_error": 3.9
+    },
+    {
+      "method": "russian_roulette",
+      "variant": "survival_probability=0.95",
+      "N": 100,
+      "estimated_integral": 42.85280461090848,
+      "true_integral": 39.0,
+      "abs_error": 3.8528046109084784,
+      "estimated_error": 3.9
+    },
+    {
+      "method": "basic_monte_carlo",
+      "variant": "uniform",
+      "N": 1000,
+      "estimated_integral": 39.082697295599274,
+      "true_integral": 39.0,
+      "abs_error": 0.08269729559927441,
+      "estimated_error": 1.2332882874656679
+    },
+    {
+      "method": "stratified_monte_carlo",
+      "variant": "step=1.0",
+      "N": 1000,
+      "estimated_integral": 39.343823835521434,
+      "true_integral": 39.0,
+      "abs_error": 0.3438238355214338,
+      "estimated_error": 1.2332882874656679
+    },
+    {
+      "method": "stratified_monte_carlo",
+      "variant": "step=0.5",
+      "N": 1000,
+      "estimated_integral": 39.14323621379923,
+      "true_integral": 39.0,
+      "abs_error": 0.14323621379922713,
+      "estimated_error": 1.2332882874656679
+    },
+    {
+      "method": "importance_sampling",
+      "variant": "p(x)=x",
+      "N": 1000,
+      "estimated_integral": 39.56146709298778,
+      "true_integral": 39.0,
+      "abs_error": 0.5614670929877832,
+      "estimated_error": 1.2332882874656679
+    },
+    {
+      "method": "importance_sampling",
+      "variant": "p(x)=x^2",
+      "N": 1000,
+      "estimated_integral": 39.0,
+      "true_integral": 39.0,
+      "abs_error": 0.0,
+      "estimated_error": 1.2332882874656679
+    },
+    {
+      "method": "importance_sampling",
+      "variant": "p(x)=x^3",
+      "N": 1000,
+      "estimated_integral": 39.056990022737516,
+      "true_integral": 39.0,
+      "abs_error": 0.056990022737515744,
+      "estimated_error": 1.2332882874656679
+    },
+    {
+      "method": "multiple_importance_sampling",
+      "variant": "balance heuristic: p1(x)=x, p2(x)=x^3",
+      "N": 1000,
+      "estimated_integral": 39.04217593245781,
+      "true_integral": 39.0,
+      "abs_error": 0.04217593245780904,
+      "estimated_error": 1.2332882874656679
+    },
+    {
+      "method": "multiple_importance_sampling",
+      "variant": "power heuristic: p1(x)=x, p2(x)=x^3",
+      "N": 1000,
+      "estimated_integral": 39.068990166880056,
+      "true_integral": 39.0,
+      "abs_error": 0.06899016688005588,
+      "estimated_error": 1.2332882874656679
+    },
+    {
+      "method": "russian_roulette",
+      "variant": "survival_probability=0.5",
+      "N": 1000,
+      "estimated_integral": 38.39993929500773,
+      "true_integral": 39.0,
+      "abs_error": 0.6000607049922735,
+      "estimated_error": 1.2332882874656679
+    },
+    {
+      "method": "russian_roulette",
+      "variant": "survival_probability=0.75",
+      "N": 1000,
+      "estimated_integral": 40.590457040060585,
+      "true_integral": 39.0,
+      "abs_error": 1.5904570400605849,
+      "estimated_error": 1.2332882874656679
+    },
+    {
+      "method": "russian_roulette",
+      "variant": "survival_probability=0.95",
+      "N": 1000,
+      "estimated_integral": 39.678791678752326,
+      "true_integral": 39.0,
+      "abs_error": 0.6787916787523258,
+      "estimated_error": 1.2332882874656679
+    },
+    {
+      "method": "basic_monte_carlo",
+      "variant": "uniform",
+      "N": 10000,
+      "estimated_integral": 39.15766438582666,
+      "true_integral": 39.0,
+      "abs_error": 0.15766438582666353,
+      "estimated_error": 0.39
+    },
+    {
+      "method": "stratified_monte_carlo",
+      "variant": "step=1.0",
+      "N": 10000,
+      "estimated_integral": 39.04881082330922,
+      "true_integral": 39.0,
+      "abs_error": 0.04881082330921771,
+      "estimated_error": 0.39
+    },
+    {
+      "method": "stratified_monte_carlo",
+      "variant": "step=0.5",
+      "N": 10000,
+      "estimated_integral": 38.970209584412196,
+      "true_integral": 39.0,
+      "abs_error": 0.029790415587804375,
+      "estimated_error": 0.39
+    },
+    {
+      "method": "importance_sampling",
+      "variant": "p(x)=x",
+      "N": 10000,
+      "estimated_integral": 39.07938210984485,
+      "true_integral": 39.0,
+      "abs_error": 0.07938210984485039,
+      "estimated_error": 0.39
+    },
+    {
+      "method": "importance_sampling",
+      "variant": "p(x)=x^2",
+      "N": 10000,
+      "estimated_integral": 39.0,
+      "true_integral": 39.0,
+      "abs_error": 0.0,
+      "estimated_error": 0.39
+    },
+    {
+      "method": "importance_sampling",
+      "variant": "p(x)=x^3",
+      "N": 10000,
+      "estimated_integral": 39.049803079641464,
+      "true_integral": 39.0,
+      "abs_error": 0.04980307964146391,
+      "estimated_error": 0.39
+    },
+    {
+      "method": "multiple_importance_sampling",
+      "variant": "balance heuristic: p1(x)=x, p2(x)=x^3",
+      "N": 10000,
+      "estimated_integral": 38.983890648498246,
+      "true_integral": 39.0,
+      "abs_error": 0.016109351501754077,
+      "estimated_error": 0.39
+    },
+    {
+      "method": "multiple_importance_sampling",
+      "variant": "power heuristic: p1(x)=x, p2(x)=x^3",
+      "N": 10000,
+      "estimated_integral": 39.05368582592681,
+      "true_integral": 39.0,
+      "abs_error": 0.053685825926812925,
+      "estimated_error": 0.39
+    },
+    {
+      "method": "russian_roulette",
+      "variant": "survival_probability=0.5",
+      "N": 10000,
+      "estimated_integral": 38.474239736466046,
+      "true_integral": 39.0,
+      "abs_error": 0.5257602635339538,
+      "estimated_error": 0.39
+    },
+    {
+      "method": "russian_roulette",
+      "variant": "survival_probability=0.75",
+      "N": 10000,
+      "estimated_integral": 39.045736634748366,
+      "true_integral": 39.0,
+      "abs_error": 0.045736634748365645,
+      "estimated_error": 0.39
+    },
+    {
+      "method": "russian_roulette",
+      "variant": "survival_probability=0.95",
+      "N": 10000,
+      "estimated_integral": 38.46222511210492,
+      "true_integral": 39.0,
+      "abs_error": 0.5377748878950825,
+      "estimated_error": 0.39
+    },
+    {
+      "method": "basic_monte_carlo",
+      "variant": "uniform",
+      "N": 100000,
+      "estimated_integral": 38.98990249726294,
+      "true_integral": 39.0,
+      "abs_error": 0.010097502737060893,
+      "estimated_error": 0.12332882874656678
+    },
+    {
+      "method": "stratified_monte_carlo",
+      "variant": "step=1.0",
+      "N": 100000,
+      "estimated_integral": 39.00752638903093,
+      "true_integral": 39.0,
+      "abs_error": 0.007526389030928726,
+      "estimated_error": 0.12332882874656678
+    },
+    {
+      "method": "stratified_monte_carlo",
+      "variant": "step=0.5",
+      "N": 100000,
+      "estimated_integral": 38.98993099206376,
+      "true_integral": 39.0,
+      "abs_error": 0.010069007936237995,
+      "estimated_error": 0.12332882874656678
+    },
+    {
+      "method": "importance_sampling",
+      "variant": "p(x)=x",
+      "N": 100000,
+      "estimated_integral": 39.03583554976806,
+      "true_integral": 39.0,
+      "abs_error": 0.03583554976805914,
+      "estimated_error": 0.12332882874656678
+    },
+    {
+      "method": "importance_sampling",
+      "variant": "p(x)=x^2",
+      "N": 100000,
+      "estimated_integral": 39.0,
+      "true_integral": 39.0,
+      "abs_error": 0.0,
+      "estimated_error": 0.12332882874656678
+    },
+    {
+      "method": "importance_sampling",
+      "variant": "p(x)=x^3",
+      "N": 100000,
+      "estimated_integral": 39.03514218810393,
+      "true_integral": 39.0,
+      "abs_error": 0.03514218810393288,
+      "estimated_error": 0.12332882874656678
+    },
+    {
+      "method": "multiple_importance_sampling",
+      "variant": "balance heuristic: p1(x)=x, p2(x)=x^3",
+      "N": 100000,
+      "estimated_integral": 39.00630078988788,
+      "true_integral": 39.0,
+      "abs_error": 0.006300789887880853,
+      "estimated_error": 0.12332882874656678
+    },
+    {
+      "method": "multiple_importance_sampling",
+      "variant": "power heuristic: p1(x)=x, p2(x)=x^3",
+      "N": 100000,
+      "estimated_integral": 39.0382543670748,
+      "true_integral": 39.0,
+      "abs_error": 0.038254367074799234,
+      "estimated_error": 0.12332882874656678
+    },
+    {
+      "method": "russian_roulette",
+      "variant": "survival_probability=0.5",
+      "N": 100000,
+      "estimated_integral": 39.01600482511301,
+      "true_integral": 39.0,
+      "abs_error": 0.016004825113007826,
+      "estimated_error": 0.12332882874656678
+    },
+    {
+      "method": "russian_roulette",
+      "variant": "survival_probability=0.75",
+      "N": 100000,
+      "estimated_integral": 39.120698929644895,
+      "true_integral": 39.0,
+      "abs_error": 0.12069892964489526,
+      "estimated_error": 0.12332882874656678
+    },
+    {
+      "method": "russian_roulette",
+      "variant": "survival_probability=0.95",
+      "N": 100000,
+      "estimated_integral": 39.05156293398027,
+      "true_integral": 39.0,
+      "abs_error": 0.05156293398027145,
+      "estimated_error": 0.12332882874656678
+    }
+  ]
+}
