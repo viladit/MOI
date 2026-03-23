@@ -1,11 +1,12 @@
 from __future__ import annotations
 
 import json
+from collections import defaultdict
 from pathlib import Path
 from typing import Any
 
 from common.math_utils import absolute_error, monte_carlo_error_estimate
-from common.random_utils import make_child_rng
+from common.random_utils import derive_seed, make_child_rng
 from labs.lab2.analytic import analytic_integral
 from labs.lab2.models import IntegrationConfig, IntegrationResultRow, Lab2Report
 from labs.lab2.monte_carlo_basic import estimate_basic_monte_carlo
@@ -17,6 +18,15 @@ from labs.lab2.monte_carlo_multiple_importance import (
 )
 from labs.lab2.monte_carlo_russian_roulette import estimate_russian_roulette
 from labs.lab2.monte_carlo_stratified import estimate_stratified_monte_carlo
+
+SUPPORTED_METHODS = (
+    "analytic",
+    "basic_monte_carlo",
+    "stratified_monte_carlo",
+    "importance_sampling",
+    "multiple_importance_sampling",
+    "russian_roulette",
+)
 
 
 def default_config_path() -> Path:
@@ -52,6 +62,47 @@ def _parse_positive_float_list(value: Any, *, field_name: str) -> tuple[float, .
             raise ValueError(f"{field_name}[{index}] must be positive.")
         parsed.append(parsed_value)
     return tuple(parsed)
+
+
+def _parse_enabled_methods(value: Any) -> tuple[str, ...]:
+    """Parse optional enabled method list from config."""
+
+    if value is None:
+        return SUPPORTED_METHODS
+    if not isinstance(value, list) or not value:
+        raise ValueError("enabled_methods must be a non-empty list when provided.")
+
+    parsed: list[str] = []
+    for index, item in enumerate(value):
+        if not isinstance(item, str):
+            raise ValueError(f"enabled_methods[{index}] must be a string.")
+        method = item.strip()
+        if method not in SUPPORTED_METHODS:
+            raise ValueError(
+                "enabled_methods contains unsupported method "
+                f"{method!r}. Supported methods: {', '.join(SUPPORTED_METHODS)}."
+            )
+        if method not in parsed:
+            parsed.append(method)
+    return tuple(parsed)
+
+
+def resolve_enabled_methods(
+    config_methods: tuple[str, ...],
+    *,
+    include_methods: tuple[str, ...] = (),
+    exclude_methods: tuple[str, ...] = (),
+) -> tuple[str, ...]:
+    """Resolve the final active method list from config and CLI overrides."""
+
+    enabled = list(config_methods)
+    if include_methods:
+        enabled = [method for method in enabled if method in include_methods]
+    if exclude_methods:
+        enabled = [method for method in enabled if method not in exclude_methods]
+    if not enabled:
+        raise ValueError("No methods left to run after applying enabled/disabled filters.")
+    return tuple(enabled)
 
 
 def load_config(path: Path) -> IntegrationConfig:
@@ -95,6 +146,7 @@ def load_config(path: Path) -> IntegrationConfig:
     return IntegrationConfig(
         interval_start=interval_start,
         interval_end=interval_end,
+        enabled_methods=_parse_enabled_methods(raw.get("enabled_methods")),
         sample_sizes=_parse_positive_int_list(raw.get("sample_sizes"), field_name="sample_sizes"),
         stratified_steps=_parse_positive_float_list(
             raw.get("stratified_steps"),
@@ -135,21 +187,24 @@ def _build_row(
     )
 
 
-def solve_lab2(config: IntegrationConfig, seed: int | None = None) -> Lab2Report:
-    """Run all requested Monte Carlo experiments for laboratory work 2."""
+def _solve_lab2_single_run(config: IntegrationConfig, seed: int | None = None) -> Lab2Report:
+    """Run one Monte Carlo experiment batch for laboratory work 2."""
 
     true_integral = analytic_integral(config.interval_start, config.interval_end)
-    results: list[IntegrationResultRow] = [
-        IntegrationResultRow(
-            method="analytic",
-            variant="exact",
-            N=0,
-            estimated_integral=true_integral,
-            true_integral=true_integral,
-            abs_error=0.0,
-            estimated_error=0.0,
+    enabled_methods = set(config.enabled_methods)
+    results: list[IntegrationResultRow] = []
+    if "analytic" in enabled_methods:
+        results.append(
+            IntegrationResultRow(
+                method="analytic",
+                variant="exact",
+                N=0,
+                estimated_integral=true_integral,
+                true_integral=true_integral,
+                abs_error=0.0,
+                estimated_error=0.0,
+            )
         )
-    ]
 
     pdfs = {
         power: PolynomialPDF(
@@ -171,92 +226,151 @@ def solve_lab2(config: IntegrationConfig, seed: int | None = None) -> Lab2Report
     )
 
     for sample_count in config.sample_sizes:
-        basic_rng = make_child_rng(seed, "basic", sample_count)
-        basic_estimate = estimate_basic_monte_carlo(
-            config.interval_start,
-            config.interval_end,
-            sample_count,
-            basic_rng,
-        )
-        results.append(
-            _build_row(
-                method="basic_monte_carlo",
-                variant="uniform",
-                sample_count=sample_count,
-                estimated_integral=basic_estimate,
+        if "basic_monte_carlo" in enabled_methods:
+            basic_rng = make_child_rng(seed, "basic", sample_count)
+            basic_estimate = estimate_basic_monte_carlo(
+                config.interval_start,
+                config.interval_end,
+                sample_count,
+                basic_rng,
+            )
+            results.append(
+                _build_row(
+                    method="basic_monte_carlo",
+                    variant="uniform",
+                    sample_count=sample_count,
+                    estimated_integral=basic_estimate,
+                    true_integral=true_integral,
+                )
+            )
+
+        if "stratified_monte_carlo" in enabled_methods:
+            for step in config.stratified_steps:
+                stratified_rng = make_child_rng(seed, "stratified", step, sample_count)
+                stratified_estimate = estimate_stratified_monte_carlo(
+                    config.interval_start,
+                    config.interval_end,
+                    sample_count,
+                    step,
+                    stratified_rng,
+                )
+                results.append(
+                    _build_row(
+                        method="stratified_monte_carlo",
+                        variant=f"step={step}",
+                        sample_count=sample_count,
+                        estimated_integral=stratified_estimate.estimate,
+                        true_integral=true_integral,
+                    )
+                )
+
+        if "importance_sampling" in enabled_methods:
+            for power, pdf in pdfs.items():
+                importance_rng = make_child_rng(seed, "importance", power, sample_count)
+                importance_estimate = estimate_importance_sampling(sample_count, pdf, importance_rng)
+                results.append(
+                    _build_row(
+                        method="importance_sampling",
+                        variant=pdf.variant_label,
+                        sample_count=sample_count,
+                        estimated_integral=importance_estimate,
+                        true_integral=true_integral,
+                    )
+                )
+
+        if "multiple_importance_sampling" in enabled_methods:
+            for heuristic in config.mis_heuristics:
+                mis_rng = make_child_rng(seed, "mis", heuristic, sample_count)
+                mis_estimate = estimate_multiple_importance_sampling(
+                    sample_count,
+                    mis_pdf1,
+                    mis_pdf2,
+                    heuristic=heuristic,
+                    rng=mis_rng,
+                )
+                results.append(
+                    _build_row(
+                        method="multiple_importance_sampling",
+                        variant=mis_variant_label(mis_pdf1, mis_pdf2, heuristic),
+                        sample_count=sample_count,
+                        estimated_integral=mis_estimate,
+                        true_integral=true_integral,
+                    )
+                )
+
+        if "russian_roulette" in enabled_methods:
+            for survival_probability in config.russian_roulette_survival_probabilities:
+                roulette_rng = make_child_rng(seed, "roulette", survival_probability, sample_count)
+                roulette_estimate = estimate_russian_roulette(
+                    config.interval_start,
+                    config.interval_end,
+                    sample_count,
+                    survival_probability,
+                    roulette_rng,
+                )
+                results.append(
+                    _build_row(
+                        method="russian_roulette",
+                        variant=f"survival_probability={survival_probability}",
+                        sample_count=sample_count,
+                        estimated_integral=roulette_estimate,
+                        true_integral=true_integral,
+                    )
+                )
+
+    return Lab2Report(config=config, true_integral=true_integral, results=tuple(results), repeats=1)
+
+
+def solve_lab2(
+    config: IntegrationConfig,
+    seed: int | None = None,
+    *,
+    repeats: int = 1,
+) -> Lab2Report:
+    """Run one or multiple experiment batches for laboratory work 2."""
+
+    if repeats <= 0:
+        raise ValueError("repeats must be positive.")
+    if repeats == 1:
+        return _solve_lab2_single_run(config, seed)
+
+    reports = [
+        _solve_lab2_single_run(config, derive_seed(seed, "repeat", repeat_index))
+        for repeat_index in range(repeats)
+    ]
+
+    grouped: dict[tuple[str, str, int], list[IntegrationResultRow]] = defaultdict(list)
+    row_order: list[tuple[str, str, int]] = []
+    for row in reports[0].results:
+        key = (row.method, row.variant, row.N)
+        row_order.append(key)
+
+    for report in reports:
+        for row in report.results:
+            grouped[(row.method, row.variant, row.N)].append(row)
+
+    aggregated_rows: list[IntegrationResultRow] = []
+    for key in row_order:
+        rows = grouped[key]
+        mean_estimated_integral = sum(row.estimated_integral for row in rows) / repeats
+        mean_abs_error = sum(row.abs_error for row in rows) / repeats
+        estimated_error = rows[0].estimated_error
+        true_integral = rows[0].true_integral
+        aggregated_rows.append(
+            IntegrationResultRow(
+                method=rows[0].method,
+                variant=rows[0].variant,
+                N=rows[0].N,
+                estimated_integral=mean_estimated_integral,
                 true_integral=true_integral,
+                abs_error=mean_abs_error,
+                estimated_error=estimated_error,
             )
         )
 
-        for step in config.stratified_steps:
-            stratified_rng = make_child_rng(seed, "stratified", step, sample_count)
-            stratified_estimate = estimate_stratified_monte_carlo(
-                config.interval_start,
-                config.interval_end,
-                sample_count,
-                step,
-                stratified_rng,
-            )
-            results.append(
-                _build_row(
-                    method="stratified_monte_carlo",
-                    variant=f"step={step}",
-                    sample_count=sample_count,
-                    estimated_integral=stratified_estimate.estimate,
-                    true_integral=true_integral,
-                )
-            )
-
-        for power, pdf in pdfs.items():
-            importance_rng = make_child_rng(seed, "importance", power, sample_count)
-            importance_estimate = estimate_importance_sampling(sample_count, pdf, importance_rng)
-            results.append(
-                _build_row(
-                    method="importance_sampling",
-                    variant=pdf.variant_label,
-                    sample_count=sample_count,
-                    estimated_integral=importance_estimate,
-                    true_integral=true_integral,
-                )
-            )
-
-        for heuristic in config.mis_heuristics:
-            mis_rng = make_child_rng(seed, "mis", heuristic, sample_count)
-            mis_estimate = estimate_multiple_importance_sampling(
-                sample_count,
-                mis_pdf1,
-                mis_pdf2,
-                heuristic=heuristic,
-                rng=mis_rng,
-            )
-            results.append(
-                _build_row(
-                    method="multiple_importance_sampling",
-                    variant=mis_variant_label(mis_pdf1, mis_pdf2, heuristic),
-                    sample_count=sample_count,
-                    estimated_integral=mis_estimate,
-                    true_integral=true_integral,
-                )
-            )
-
-        for survival_probability in config.russian_roulette_survival_probabilities:
-            roulette_rng = make_child_rng(seed, "roulette", survival_probability, sample_count)
-            roulette_estimate = estimate_russian_roulette(
-                config.interval_start,
-                config.interval_end,
-                sample_count,
-                survival_probability,
-                roulette_rng,
-            )
-            results.append(
-                _build_row(
-                    method="russian_roulette",
-                    variant=f"survival_probability={survival_probability}",
-                    sample_count=sample_count,
-                    estimated_integral=roulette_estimate,
-                    true_integral=true_integral,
-                )
-            )
-
-    return Lab2Report(config=config, true_integral=true_integral, results=tuple(results))
-
+    return Lab2Report(
+        config=config,
+        true_integral=reports[0].true_integral,
+        results=tuple(aggregated_rows),
+        repeats=repeats,
+    )

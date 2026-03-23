@@ -9,6 +9,7 @@ class IntegrationConfig:
 
     interval_start: float
     interval_end: float
+    enabled_methods: tuple[str, ...]
     sample_sizes: tuple[int, ...]
     stratified_steps: tuple[float, ...]
     importance_powers: tuple[int, ...]
@@ -56,4 +57,4 @@ class Lab2Report:
     config: IntegrationConfig
     true_integral: float
     results: tuple[IntegrationResultRow, ...]
-
+    repeats: int = 1

@@ -1,10 +1,17 @@
 from __future__ import annotations
 
 import argparse
+from dataclasses import replace
 from pathlib import Path
 
 from labs.lab2.report_utils import render_console_table, save_report_csv, save_report_json
-from labs.lab2.solver import default_config_path, load_config, solve_lab2
+from labs.lab2.solver import (
+    SUPPORTED_METHODS,
+    default_config_path,
+    load_config,
+    resolve_enabled_methods,
+    solve_lab2,
+)
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -36,6 +43,26 @@ def build_parser() -> argparse.ArgumentParser:
         action="store_true",
         help="Print the result table to console explicitly.",
     )
+    parser.add_argument(
+        "--repeats",
+        type=int,
+        default=1,
+        help="Repeat the whole experiment several times and average the results.",
+    )
+    parser.add_argument(
+        "--only-method",
+        action="append",
+        choices=SUPPORTED_METHODS,
+        default=[],
+        help="Run only the selected method. Can be passed multiple times.",
+    )
+    parser.add_argument(
+        "--skip-method",
+        action="append",
+        choices=SUPPORTED_METHODS,
+        default=[],
+        help="Disable one method from the current run. Can be passed multiple times.",
+    )
     return parser
 
 
@@ -48,7 +75,13 @@ def main(argv: list[str] | None = None) -> int:
     try:
         config_path = Path(args.input)
         config = load_config(config_path)
-        report = solve_lab2(config, seed=args.seed)
+        enabled_methods = resolve_enabled_methods(
+            config.enabled_methods,
+            include_methods=tuple(args.only_method),
+            exclude_methods=tuple(args.skip_method),
+        )
+        config = replace(config, enabled_methods=enabled_methods)
+        report = solve_lab2(config, seed=args.seed, repeats=args.repeats)
 
         if args.output:
             save_report_json(Path(args.output), report)
@@ -58,6 +91,9 @@ def main(argv: list[str] | None = None) -> int:
         print("Лабораторная работа 2. Расчёт интеграла методом Монте-Карло")
         print(f"Конфигурационный файл: {config_path}")
         print(f"Истинное значение интеграла: {report.true_integral}")
+        print("Активные методы: " + ", ".join(report.config.enabled_methods))
+        if report.repeats > 1:
+            print(f"Число независимых прогонов: {report.repeats}")
         if args.seed is not None:
             print(f"Фиксированный seed: {args.seed}")
         if args.output:

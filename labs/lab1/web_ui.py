@@ -100,6 +100,143 @@ def _build_html(initial_scene_text: str) -> str:
       flex-wrap: wrap;
       margin-top: 14px;
     }}
+    .form-scroll {{
+      flex: 1;
+      min-height: 0;
+      overflow: auto;
+      padding: 14px 18px 18px;
+    }}
+    .form-stack {{
+      display: grid;
+      gap: 14px;
+    }}
+    .section-card {{
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      background: linear-gradient(180deg, #fffefb, #f7fbf9);
+      overflow: hidden;
+    }}
+    .section-head {{
+      padding: 14px 16px 10px;
+      border-bottom: 1px solid var(--line);
+      background: rgba(223,243,235,0.45);
+    }}
+    .section-title {{
+      font-size: 17px;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }}
+    .section-sub {{
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.45;
+    }}
+    .section-body {{
+      padding: 14px 16px 16px;
+      display: grid;
+      gap: 14px;
+    }}
+    .field-grid {{
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+    }}
+    .field-grid.two {{
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }}
+    .field-grid.one {{
+      grid-template-columns: 1fr;
+    }}
+    .vector-box, .scalar-box, .list-card {{
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      background: #ffffff;
+      padding: 12px;
+    }}
+    .box-title {{
+      font-weight: 700;
+      margin-bottom: 4px;
+    }}
+    .box-sub {{
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.4;
+      margin-bottom: 10px;
+    }}
+    .vector-row {{
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+    }}
+    .scalar-row {{
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+    }}
+    .mini-field {{
+      display: grid;
+      gap: 5px;
+    }}
+    .mini-label {{
+      font-size: 12px;
+      color: var(--muted);
+      font-weight: 600;
+    }}
+    input[type="number"], textarea.json-preview {{
+      width: 100%;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 9px 10px;
+      font: 13px/1.4 "SF Pro Text", "Segoe UI", sans-serif;
+      color: var(--ink);
+      background: #fbfdfc;
+      outline: none;
+      transition: border-color 160ms ease, box-shadow 160ms ease, background 160ms ease;
+    }}
+    input[type="number"]:focus {{
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-glow);
+      background: #ffffff;
+    }}
+    .collection {{
+      display: grid;
+      gap: 12px;
+    }}
+    .list-card {{
+      padding: 0;
+      overflow: hidden;
+    }}
+    .list-card-head {{
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 12px 12px 10px;
+      border-bottom: 1px solid var(--line);
+      background: #f7fbf9;
+    }}
+    .list-card-body {{
+      padding: 12px;
+      display: grid;
+      gap: 12px;
+    }}
+    .remove-btn {{
+      padding: 8px 12px;
+      background: #f3e9e6;
+      color: #7c3021;
+      box-shadow: none;
+    }}
+    .remove-btn:hover {{
+      background: #edd9d4;
+      transform: none;
+      box-shadow: none;
+    }}
+    .section-actions {{
+      display: flex;
+      justify-content: flex-start;
+      gap: 10px;
+      flex-wrap: wrap;
+    }}
     button {{
       appearance: none;
       border: 0;
@@ -133,56 +270,6 @@ def _build_html(initial_scene_text: str) -> str:
     }}
     button.secondary:hover {{
       background: #dde9e3;
-    }}
-    textarea {{
-      width: 100%;
-      flex: 1;
-      min-height: 280px;
-      height: auto;
-      border: 0;
-      padding: 18px;
-      resize: none;
-      font: 13px/1.5 "SF Mono", "Menlo", monospace;
-      color: var(--ink);
-      background: #f8fbfa;
-      outline: none;
-      transition: box-shadow 180ms ease, background 180ms ease;
-    }}
-    .input-area {{
-      display: flex;
-      flex-direction: column;
-      min-height: 0;
-      flex: 1;
-      overflow: hidden;
-    }}
-    .hint-box {{
-      margin: 14px 18px 0;
-      padding: 14px 16px;
-      border-radius: 14px;
-      border: 1px solid var(--line);
-      background: linear-gradient(180deg, #f8fcfa, #f2f8f5);
-      color: var(--ink);
-    }}
-    .hint-title {{
-      font-weight: 700;
-      margin-bottom: 8px;
-    }}
-    .hint-grid {{
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 8px 18px;
-      font-size: 13px;
-      color: var(--muted);
-      line-height: 1.45;
-    }}
-    .hint-grid code {{
-      color: var(--ink);
-      font-weight: 700;
-      font-family: "SF Mono", "Menlo", monospace;
-    }}
-    textarea:focus {{
-      background: #fcfffd;
-      box-shadow: inset 0 0 0 2px var(--accent-glow);
     }}
     .right {{
       display: grid;
@@ -370,14 +457,14 @@ def _build_html(initial_scene_text: str) -> str:
         height: auto;
         overflow: auto;
       }}
-      textarea {{
-        min-height: 340px;
-        height: 340px;
-      }}
       .right {{
         grid-template-rows: 420px 420px;
       }}
-      .hint-grid {{
+      .field-grid,
+      .field-grid.two,
+      .vector-row,
+      .scalar-row,
+      .meta-grid {{
         grid-template-columns: 1fr;
       }}
     }}
@@ -387,8 +474,8 @@ def _build_html(initial_scene_text: str) -> str:
   <div class="page">
     <section class="panel">
       <div class="panel-head">
-        <h1>Входной JSON</h1>
-        <p class="sub">Редактируйте сцену слева. После паузы пересчёт выполняется автоматически.</p>
+        <h1>Параметры сцены</h1>
+        <p class="sub">Задайте геометрию, источники света, параметры поверхности и точки. После изменения пересчёт выполняется автоматически.</p>
         <div class="controls">
           <button id="recompute-btn">Пересчитать сейчас</button>
           <button class="secondary" id="sample-btn">Загрузить пример</button>
@@ -396,23 +483,8 @@ def _build_html(initial_scene_text: str) -> str:
           <button class="secondary" id="download-csv-btn">Скачать CSV</button>
         </div>
       </div>
-      <div class="input-area">
-        <div class="hint-box">
-          <div class="hint-title">Подсказка по структуре JSON</div>
-          <div class="hint-grid">
-            <div><code>triangle</code> - треугольник с вершинами <code>P0</code>, <code>P1</code>, <code>P2</code></div>
-            <div><code>lights</code> - список источников света</div>
-            <div><code>I0</code> - сила излучения источника по RGB вдоль оси</div>
-            <div><code>O</code> - направление оси источника</div>
-            <div><code>PL</code> - координаты источника света</div>
-            <div><code>surface</code> - параметры поверхности</div>
-            <div><code>K</code> - цвет поверхности по RGB</div>
-            <div><code>kd</code>, <code>ks</code>, <code>ke</code> - коэффициенты BRDF</div>
-            <div><code>view</code> и <code>V</code> - направление наблюдения</div>
-            <div><code>points_local</code> - локальные точки <code>[x, y]</code> в плоскости треугольника</div>
-          </div>
-        </div>
-        <textarea id="scene-input" spellcheck="false"></textarea>
+      <div class="form-scroll">
+        <div class="form-stack" id="form-root"></div>
       </div>
     </section>
 
@@ -473,7 +545,7 @@ def _build_html(initial_scene_text: str) -> str:
 
   <script>
     const initialSceneText = {initial_json};
-    const textarea = document.getElementById("scene-input");
+    const formRoot = document.getElementById("form-root");
     const statusEl = document.getElementById("status");
     const statusTextEl = document.getElementById("status-text");
     const normalEl = document.getElementById("normal-value");
@@ -513,6 +585,7 @@ def _build_html(initial_scene_text: str) -> str:
     let lastResult = null;
     let selectedPointId = 0;
     let activeRequestId = 0;
+    let sceneState = JSON.parse(initialSceneText);
 
     function fmt(value) {{
       return Number(value).toFixed(6);
@@ -536,6 +609,297 @@ def _build_html(initial_scene_text: str) -> str:
     function animateButton(button) {{
       button.classList.add("pressed");
       setTimeout(() => button.classList.remove("pressed"), 180);
+    }}
+
+    function cloneScene(scene) {{
+      return JSON.parse(JSON.stringify(scene));
+    }}
+
+    function numberValue(value) {{
+      const parsed = Number(value);
+      return Number.isFinite(parsed) ? parsed : 0;
+    }}
+
+    function vectorInput(label, meaning, values, onChange) {{
+      return `
+        <div class="vector-box">
+          <div class="box-title">${{label}}</div>
+          <div class="box-sub">${{meaning}}</div>
+          <div class="vector-row">
+            ${{["x", "y", "z"].map((axis, index) => `
+              <label class="mini-field">
+                <span class="mini-label">${{axis}}</span>
+                <input type="number" step="any" value="${{values[index]}}" data-vector-index="${{index}}" />
+              </label>
+            `).join("")}}
+          </div>
+        </div>
+      `;
+    }}
+
+    function rgbInput(label, meaning, values) {{
+      return `
+        <div class="vector-box">
+          <div class="box-title">${{label}}</div>
+          <div class="box-sub">${{meaning}}</div>
+          <div class="vector-row">
+            ${{["R", "G", "B"].map((channel, index) => `
+              <label class="mini-field">
+                <span class="mini-label">${{channel}}</span>
+                <input type="number" step="any" value="${{values[index]}}" data-rgb-index="${{index}}" />
+              </label>
+            `).join("")}}
+          </div>
+        </div>
+      `;
+    }}
+
+    function pointInput(point, index) {{
+      return `
+        <div class="list-card" data-point-index="${{index}}">
+          <div class="list-card-head">
+            <div>
+              <div class="box-title">Точка #${{index + 1}}</div>
+              <div class="box-sub"><code>points_local</code> — локальные координаты точки на плоскости треугольника</div>
+            </div>
+            <button type="button" class="secondary remove-btn" data-remove-point="${{index}}">Удалить</button>
+          </div>
+          <div class="list-card-body">
+            <div class="field-grid two">
+              <label class="mini-field">
+                <span class="mini-label">x — смещение вдоль направления P1 - P0</span>
+                <input type="number" step="any" value="${{point[0]}}" data-point-x="${{index}}" />
+              </label>
+              <label class="mini-field">
+                <span class="mini-label">y — смещение вдоль направления P2 - P0</span>
+                <input type="number" step="any" value="${{point[1]}}" data-point-y="${{index}}" />
+              </label>
+            </div>
+          </div>
+        </div>
+      `;
+    }}
+
+    function lightCard(light, index) {{
+      return `
+        <div class="list-card" data-light-index="${{index}}">
+          <div class="list-card-head">
+            <div>
+              <div class="box-title">Источник света #${{index + 1}} (${{light.name}})</div>
+              <div class="box-sub"><code>name</code> — имя источника, <code>I0</code> — сила излучения, <code>O</code> — ось источника, <code>PL</code> — координаты источника</div>
+            </div>
+            <button type="button" class="secondary remove-btn" data-remove-light="${{index}}">Удалить</button>
+          </div>
+          <div class="list-card-body">
+            <div class="field-grid one">
+              <label class="mini-field">
+                <span class="mini-label">name — имя источника света</span>
+                <input type="text" value="${{light.name}}" data-light-name="${{index}}" style="width:100%; border:1px solid var(--line); border-radius:10px; padding:9px 10px; font:13px/1.4 'SF Pro Text', 'Segoe UI', sans-serif; background:#fbfdfc;" />
+              </label>
+            </div>
+            <div class="field-grid">
+              <div class="rgb-holder" data-rgb-group="${{index}}-I0">
+                ${{rgbInput("I0", "Сила излучения источника вдоль его оси O в каналах RGB", light.I0)}}
+              </div>
+              <div class="vector-holder" data-light-vector="${{index}}-O">
+                ${{vectorInput("O", "Направление оси источника света", light.O)}}
+              </div>
+              <div class="vector-holder" data-light-vector="${{index}}-PL">
+                ${{vectorInput("PL", "Положение источника света в пространстве", light.PL)}}
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }}
+
+    function buildForm() {{
+      formRoot.innerHTML = `
+        <section class="section-card">
+          <div class="section-head">
+            <div class="section-title">Треугольник</div>
+            <div class="section-sub">Вершины поверхности, на которой выполняется расчёт.</div>
+          </div>
+          <div class="section-body">
+            <div class="field-grid">
+              <div data-triangle-vector="P0">${{vectorInput("P0", "Первая вершина треугольника", sceneState.triangle.P0)}}</div>
+              <div data-triangle-vector="P1">${{vectorInput("P1", "Вторая вершина треугольника", sceneState.triangle.P1)}}</div>
+              <div data-triangle-vector="P2">${{vectorInput("P2", "Третья вершина треугольника", sceneState.triangle.P2)}}</div>
+            </div>
+          </div>
+        </section>
+
+        <section class="section-card">
+          <div class="section-head">
+            <div class="section-title">Источники света</div>
+            <div class="section-sub">Для каждого источника задаются имя, сила излучения и направление.</div>
+          </div>
+          <div class="section-body">
+            <div class="collection" id="lights-list">
+              ${{sceneState.lights.map((light, index) => lightCard(light, index)).join("")}}
+            </div>
+            <div class="section-actions">
+              <button type="button" class="secondary" id="add-light-btn">Добавить источник</button>
+            </div>
+          </div>
+        </section>
+
+        <section class="section-card">
+          <div class="section-head">
+            <div class="section-title">Поверхность и наблюдение</div>
+            <div class="section-sub">Параметры цвета поверхности, BRDF и направления наблюдателя.</div>
+          </div>
+          <div class="section-body">
+            <div class="field-grid">
+              <div data-surface-rgb="K">${{rgbInput("K", "Цвет поверхности в каналах RGB", sceneState.surface.K)}}</div>
+              <div class="scalar-box">
+                <div class="box-title">kd, ks, ke</div>
+                <div class="box-sub">Коэффициенты диффузной и зеркальной составляющих, а также ширина блика.</div>
+                <div class="scalar-row">
+                  <label class="mini-field">
+                    <span class="mini-label">kd — коэффициент диффузного отражения</span>
+                    <input type="number" step="any" value="${{sceneState.surface.kd}}" data-surface-scalar="kd" />
+                  </label>
+                  <label class="mini-field">
+                    <span class="mini-label">ks — коэффициент зеркального отражения</span>
+                    <input type="number" step="any" value="${{sceneState.surface.ks}}" data-surface-scalar="ks" />
+                  </label>
+                  <label class="mini-field">
+                    <span class="mini-label">ke — показатель степени в зеркальном члене</span>
+                    <input type="number" step="any" value="${{sceneState.surface.ke}}" data-surface-scalar="ke" />
+                  </label>
+                </div>
+              </div>
+              <div data-view-vector="V">${{vectorInput("V", "Направление наблюдения от наблюдателя к поверхности", sceneState.view.V)}}</div>
+            </div>
+          </div>
+        </section>
+
+        <section class="section-card">
+          <div class="section-head">
+            <div class="section-title">Точки на поверхности</div>
+            <div class="section-sub">Набор локальных точек, в которых вычисляется освещённость и яркость.</div>
+          </div>
+          <div class="section-body">
+            <div class="collection" id="points-list">
+              ${{sceneState.points_local.map((point, index) => pointInput(point, index)).join("")}}
+            </div>
+            <div class="section-actions">
+              <button type="button" class="secondary" id="add-point-btn">Добавить точку</button>
+            </div>
+          </div>
+        </section>
+      `;
+
+      bindFormEvents();
+    }}
+
+    function updateVector(target, index, value) {{
+      target[index] = numberValue(value);
+      scheduleRecompute();
+    }}
+
+    function bindVectorGroup(container, target) {{
+      container.querySelectorAll('input[type="number"]').forEach(input => {{
+        input.addEventListener("input", () => {{
+          updateVector(target, Number(input.dataset.vectorIndex ?? input.dataset.rgbIndex), input.value);
+        }});
+      }});
+    }}
+
+    function bindFormEvents() {{
+      ["P0", "P1", "P2"].forEach(key => {{
+        const container = formRoot.querySelector(`[data-triangle-vector="${{key}}"]`);
+        bindVectorGroup(container, sceneState.triangle[key]);
+      }});
+
+      const surfaceRgb = formRoot.querySelector('[data-surface-rgb="K"]');
+      bindVectorGroup(surfaceRgb, sceneState.surface.K);
+
+      const viewVector = formRoot.querySelector('[data-view-vector="V"]');
+      bindVectorGroup(viewVector, sceneState.view.V);
+
+      formRoot.querySelectorAll("[data-surface-scalar]").forEach(input => {{
+        input.addEventListener("input", () => {{
+          sceneState.surface[input.dataset.surfaceScalar] = numberValue(input.value);
+          scheduleRecompute();
+        }});
+      }});
+
+      sceneState.lights.forEach((light, index) => {{
+        const nameInput = formRoot.querySelector(`[data-light-name="${{index}}"]`);
+        nameInput.addEventListener("input", () => {{
+          sceneState.lights[index].name = nameInput.value || `L${{index + 1}}`;
+          scheduleRecompute();
+        }});
+
+        const i0Holder = formRoot.querySelector(`[data-rgb-group="${{index}}-I0"]`);
+        bindVectorGroup(i0Holder, sceneState.lights[index].I0);
+
+        const oHolder = formRoot.querySelector(`[data-light-vector="${{index}}-O"]`);
+        bindVectorGroup(oHolder, sceneState.lights[index].O);
+
+        const plHolder = formRoot.querySelector(`[data-light-vector="${{index}}-PL"]`);
+        bindVectorGroup(plHolder, sceneState.lights[index].PL);
+      }});
+
+      sceneState.points_local.forEach((point, index) => {{
+        const xInput = formRoot.querySelector(`[data-point-x="${{index}}"]`);
+        const yInput = formRoot.querySelector(`[data-point-y="${{index}}"]`);
+        xInput.addEventListener("input", () => {{
+          sceneState.points_local[index][0] = numberValue(xInput.value);
+          scheduleRecompute();
+        }});
+        yInput.addEventListener("input", () => {{
+          sceneState.points_local[index][1] = numberValue(yInput.value);
+          scheduleRecompute();
+        }});
+      }});
+
+      formRoot.querySelectorAll("[data-remove-light]").forEach(button => {{
+        button.addEventListener("click", () => {{
+          if (sceneState.lights.length <= 1) {{
+            setStatus("Нужно оставить хотя бы один источник света.", "error");
+            return;
+          }}
+          sceneState.lights.splice(Number(button.dataset.removeLight), 1);
+          buildForm();
+          scheduleRecompute();
+        }});
+      }});
+
+      formRoot.querySelectorAll("[data-remove-point]").forEach(button => {{
+        button.addEventListener("click", () => {{
+          if (sceneState.points_local.length <= 1) {{
+            setStatus("Нужно оставить хотя бы одну точку.", "error");
+            return;
+          }}
+          sceneState.points_local.splice(Number(button.dataset.removePoint), 1);
+          buildForm();
+          scheduleRecompute();
+        }});
+      }});
+
+      document.getElementById("add-light-btn").addEventListener("click", () => {{
+        sceneState.lights.push({{
+          name: `L${{sceneState.lights.length + 1}}`,
+          I0: [100.0, 100.0, 100.0],
+          O: [0.0, 0.0, -1.0],
+          PL: [0.0, 0.0, 1.0]
+        }});
+        buildForm();
+        scheduleRecompute();
+      }});
+
+      document.getElementById("add-point-btn").addEventListener("click", () => {{
+        sceneState.points_local.push([0.0, 0.0]);
+        buildForm();
+        scheduleRecompute();
+      }});
+    }}
+
+    function buildSceneText() {{
+      return JSON.stringify(sceneState, null, 2);
     }}
 
     function buildDetails(point) {{
@@ -636,7 +1000,7 @@ def _build_html(initial_scene_text: str) -> str:
         const response = await fetch("/api/compute", {{
           method: "POST",
           headers: {{ "Content-Type": "application/json" }},
-          body: JSON.stringify({{ scene_text: textarea.value }})
+          body: JSON.stringify({{ scene_text: buildSceneText() }})
         }});
         const payload = await response.json();
         if (!response.ok) {{
@@ -719,7 +1083,8 @@ def _build_html(initial_scene_text: str) -> str:
 
     document.getElementById("recompute-btn").addEventListener("click", recomputeNow);
     document.getElementById("sample-btn").addEventListener("click", () => {{
-      textarea.value = initialSceneText;
+      sceneState = cloneScene(JSON.parse(initialSceneText));
+      buildForm();
       scheduleRecompute();
     }});
     document.getElementById("download-json-btn").addEventListener("click", () => {{
@@ -739,8 +1104,7 @@ def _build_html(initial_scene_text: str) -> str:
       setStatus("CSV отчёт скачан.", "success");
     }});
 
-    textarea.addEventListener("input", scheduleRecompute);
-    textarea.value = initialSceneText;
+    buildForm();
     recomputeNow();
   </script>
 </body>

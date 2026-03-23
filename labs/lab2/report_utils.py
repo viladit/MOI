@@ -62,6 +62,7 @@ def report_to_dict(report: Lab2Report) -> dict[str, Any]:
     return {
         "config": {
             "interval": [report.config.interval_start, report.config.interval_end],
+            "enabled_methods": list(report.config.enabled_methods),
             "sample_sizes": list(report.config.sample_sizes),
             "stratified_steps": list(report.config.stratified_steps),
             "importance_powers": list(report.config.importance_powers),
@@ -74,6 +75,7 @@ def report_to_dict(report: Lab2Report) -> dict[str, Any]:
             ),
         },
         "true_integral": report.true_integral,
+        "repeats": report.repeats,
         "results": [result_row_to_dict(row) for row in report.results],
     }
 
@@ -110,6 +112,13 @@ def render_console_table(report: Lab2Report) -> str:
         f"[{_format_float(report.config.interval_start)}, {_format_float(report.config.interval_end)}]"
     )
     lines.append(f"Истинное значение интеграла: {_format_float(report.true_integral)}")
+    if report.repeats > 1:
+        lines.append(
+            f"Число независимых прогонов: {report.repeats}"
+        )
+        lines.append(
+            "В таблице показаны средняя оценка интеграла и средняя абсолютная ошибка по всем прогонам."
+        )
     lines.append("")
 
     analytic_row = next((row for row in report.results if row.method == "analytic"), None)
